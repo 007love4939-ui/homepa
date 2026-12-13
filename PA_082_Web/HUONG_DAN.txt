@@ -1,0 +1,54 @@
+CẬP NHẬT GIAO DIỆN v0.8.1: nếu đã dùng v0.8.0, KHÔNG chạy SQL mới; chỉ deploy site, giữ config.js. Phiên bản API vẫn 0.8.0. Hướng dẫn gốc bên dưới áp dụng cho nâng cấp cơ sở dữ liệu/cài mới.
+
+GIÁNG SINH VUI VẺ — NHÀ CỦA PA — v0.8.0
+Bản đóng gói triển khai, chưa được đưa lên máy chủ thật.
+
+A. NẾU ĐÃ TRIỂN KHAI v0.7.8
+1. Sao lưu cơ sở dữ liệu Supabase (khác với file lưu niệm JSON), giữ bản website cũ và config.js thật. Không chạy lại setup_supabase.sql trên dữ liệu đang dùng.
+2. Trong Supabase SQL Editor, chạy update_release_v080.sql một lần. Migration dùng transaction, không xóa lời chúc, quản trị, phản hồi hay đề xuất. RPC gửi quà cũ bị thu hồi quyền gọi; cập nhật website ngay sau khi SQL thành công. Nếu cần rollback, dùng bản sao lưu và không tùy tiện chạy SQL cũ có thể làm mất kiểm soát riêng tư.
+3. Chép cấu hình Project URL và publishable key (hoặc anon key cũ) từ config.js đang chạy sang site/config.js. Không dùng service_role, secret key hoặc token quản trị.
+4. Deploy toàn bộ nội dung thư mục site lên cùng website HTTPS, index.html ở gốc. Giữ nguyên địa chỉ website để QR và quyền đọc riêng tư trên trình duyệt người gửi còn hoạt động. Chỉ upload site, không upload SQL hoặc tài liệu quản trị.
+5. Tải lại website. Mở Menu > Kiểm tra kết nối; cần báo v0.8.0 đã kết nối. Kiểm tra các mục E trước khi chia sẻ.
+
+B. NẾU WEBSITE ĐANG Ở PHIÊN BẢN CŨ HƠN
+Sao lưu DB trước. Chỉ chạy các migration còn thiếu, theo thứ tự:
+update_tree_styles_v06.sql (nếu chưa có 5 kiểu cây)
+update_gift_pages_v072.sql
+update_wish_cards_v073.sql
+update_wish_privacy_v074.sql
+update_owner_appearance_v076.sql
+update_share_backup_v077.sql
+update_guest_suggestions_v078.sql
+update_release_v080.sql
+Không chạy migration v0.7.2 hoặc v0.7.3 sau khi đã nâng cấp quyền riêng tư v0.7.4. Nếu không biết DB hiện ở bản nào, cần kiểm tra trước; không chạy tất cả một cách mù quáng. Tạm ngừng chia sẻ trong lúc nâng cấp.
+
+C. NẾU TẠO WEBSITE MỚI
+1. Tạo project Supabase riêng. Authentication > Users: tạo người dùng quản trị với email và mật khẩu; xác nhận email. Tắt tự đăng ký công khai nếu project chỉ dùng cho Nhà PA.
+2. Sao chép UUID người dùng. Mở setup_supabase.sql và thay UUID 00000000-0000-0000-0000-000000000000 bằng UUID thật. Chạy toàn bộ file trong SQL Editor. File đã bao gồm các migration đến v0.8.0 trong một transaction. Không chạy lại các migration riêng nếu đã cài mới thành công.
+3. Điền Project URL (https://<project-ref>.supabase.co) và Publishable key/anon key vào site/config.js; demo:false. Không dùng secret/service_role. Giữ thông tin đăng nhập quản trị ở nơi an toàn.
+4. Có thể triển khai site bằng Netlify (kéo thả thư mục site đã cấu hình) hoặc Cloudflare Pages (Direct Upload); index.html và config.js phải ở gốc của website. Giữ toàn bộ assets/music. _headers chứa cấu hình header phù hợp hosting hỗ trợ định dạng này. Không upload thư mục gốc chứa SQL. Giữ HTTPS và URL ổn định.
+5. Khách dùng URL chính. PA mở URL + ?admin=1 rồi đăng nhập tài khoản quản trị. Tham số admin không cấp quyền; SQL kiểm tra UUID người dùng.
+
+D. CHỨC NĂNG VÀ GIỚI HẠN
+- 5 cây, 4 khung cảnh, 8 bài nhạc, thời tiết, tùy chỉnh trực tiếp, tự trang trí, 6 mẫu đỉnh cây.
+- 4 bước gửi lời chúc, tự treo hoặc chọn cành, 12 quà/trang, tối đa 1.200 quà. Tên tối đa 60, lời chúc tối đa 1.000 ký tự. Giới hạn 5 lời chúc trong 1 giờ theo mã thiết bị (đếm quà còn trong DB) và 2 giây giữa các lượt gửi toàn web. Mã yêu cầu chống trùng khi thử lại cùng lượt gửi trong trang đang mở; không đảm bảo chống trùng sau tải lại/đóng trang. Không tự gửi lại khi mạng lỗi.
+- Khách chọn công khai hoặc riêng tư, đọc ngay hoặc mở lúc 00:00 giờ Việt Nam ngày đã chọn. Ẩn danh là tùy chọn tên độc lập. Thiệp riêng tư chỉ PA và trình duyệt gửi được đọc sau ngày mở; xóa bộ nhớ/mất thiết bị có thể mất quyền đọc. Không lưu thông tin nhạy cảm; đây không phải mã hóa đầu cuối. Người quản trị cơ sở dữ liệu có thể truy cập dữ liệu.
+- Phản hồi chỉ PA; khách có thể thả cảm xúc. Quà niêm phong không đọc/đáp lại trước ngày mở qua API.
+- Cấu hình chính thức đồng bộ cho khách; khách có thể xem theo tùy chỉnh riêng. Thời tiết ngẫu nhiên và âm lượng riêng từng thiết bị.
+- QR và chia sẻ không kèm tham số admin; sao lưu JSON lưu niệm không phải backup DB có thể khôi phục, không chứa nội dung chưa mở. File có thể chứa lời chúc riêng tư đã mở, cất giữ an toàn.
+- Đề xuất: chỉ PA xem; 3/giờ/mã thiết bị, 100/ngày toàn web và 2.000 bản ghi; không tính vào lời chúc.
+- Giới hạn mã thiết bị không ngăn spam có chủ đích khi đổi mã hoặc xóa bộ nhớ. Nếu chia sẻ rộng, cần CAPTCHA/rate-limit phía máy chủ. noindex không phải bảo mật truy cập.
+- Bản HTML độc lập chỉ mô phỏng bằng bộ nhớ cục bộ, không gửi online, không bảo đảm riêng tư nếu ai đó truy cập dữ liệu trình duyệt. Nhạc cần tương tác để phát; kiểm tra giấy phép các asset và 5 bản nhạc Pixabay trước khi công bố (xem ASSET_NOTES.txt).
+
+E. CHECKLIST TRƯỚC KHI CÔNG BỐ (CẦN THỬ TRÊN SUPABASE THẬT)
+[ ] Menu báo đã kết nối v0.8.0; khách không thấy nút quản trị trên URL thường.
+[ ] Hai thiết bị khác nhau gửi/xem quà công khai, phân trang khi có >12 quà.
+[ ] Thiệp riêng tư: người gửi và PA đọc được; khách khác không đọc được. Thiệp hẹn mở không lộ nội dung trước thời điểm mở kể cả PA. Thử gọi RPC với anon/non-admin để xác nhận quyền.
+[ ] Thử phản hồi, cảm xúc, khóa gửi, chống trùng khi mất phản hồi mạng; kiểm tra không phát sinh quà trùng trong cùng lượt gửi.
+[ ] PA lưu cấu hình, khách theo chế độ chính thức nhận thay đổi; khách chỉnh riêng không ghi đè PA.
+[ ] Gửi đề xuất, PA đọc/đổi trạng thái, khách không thể đọc hộp thư quản trị.
+[ ] Quét QR trên điện thoại, xuất JSON và kiểm tra không lộ nội dung thiệp khóa; bảo vệ bản lưu.
+[ ] Thử mất mạng, cấu hình sai, tải lại và nhạc trên Android/iOS thật; kiểm tra FPS và thao tác chọn cành.
+[ ] Kiểm tra giấy phép asset/nhạc, quyền truy cập DB, thiết lập backup và giới hạn spam trước khi chia sẻ.
+
+Kiểm thử tại môi trường tạo bản: cú pháp JS, thao tác gửi quà và đề xuất bằng trình duyệt mô phỏng có bộ nhớ giả lập. SQL chưa chạy trên Supabase thật; kiểm thử production là bước bắt buộc.

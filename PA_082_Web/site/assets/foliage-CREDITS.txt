@@ -1,0 +1,2 @@
+Fir sprig texture adapted from Fir Sapling Medium, Poly Haven (CC0): https://polyhaven.com/a/fir_sapling_medium
+The JPEG background was converted to transparency, cropped and packed into an atlas.
