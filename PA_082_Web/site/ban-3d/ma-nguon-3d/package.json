@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"esbuild src/stage.js --bundle --minify --format=iife --global-name=TREE3D --outfile=../site/tree3d.js && node build-preview.cjs"},"dependencies":{"three":"0.170.0"},"devDependencies":{"esbuild":"*","playwright-core":"*"}}

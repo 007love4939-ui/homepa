@@ -1,0 +1,16 @@
+NHÀ CỦA PA v0.9.0, BẢN 3D
+
+Xem thử: mở XEM_THU.html bằng Chrome, Edge hoặc Safari. Lời chúc thử chỉ lưu trên máy bạn.
+
+Đưa lên mạng:
+1. Vào Supabase > SQL Editor, chạy update_3d_v090.sql một lần.
+   Tệp này cho phép lưu cây xanh "Thông cổ điển" làm cây chính thức và bảo đảm mọi lời chúc mới đều công khai.
+   Lời chúc cũ không bị sửa hay xoá. Thiệp riêng tư cũ vẫn riêng tư.
+2. Tải toàn bộ nội dung thư mục site/ lên nơi đang chạy trang, thay bản cũ. config.js giữ nguyên như bản cũ.
+3. Mở trang, vào Menu > Quản trị, đăng nhập máy chủ, chọn "Tùy chỉnh trực tiếp" rồi "Lưu giao diện chính thức".
+   Chưa làm bước này thì khách vẫn thấy kiểu cây và cảnh bạn đã lưu ở bản cũ, trong hình 3D mới.
+
+Muốn quay lại: tải thư mục site/ của bản 0.8.2 lên. Bản cũ vẫn chạy được sau khi chạy SQL.
+
+Mã nguồn cảnh 3D ở ma-nguon-3d/. Sửa xong chạy: npm install, rồi npm run build.
+Ảnh nhỏ của món quà do make-thumbs.cjs dựng (cần đặt biến CHROME trỏ tới Chrome).
